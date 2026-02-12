@@ -4,6 +4,7 @@ import com.bms.bank_management_system.entity.Customer;
 import com.bms.bank_management_system.entity.CustomerAddress;
 import com.bms.bank_management_system.enums.CustomerStatus;
 import com.bms.bank_management_system.exception.ResourceAlreadyExistsException;
+import com.bms.bank_management_system.mapper.CustomerMapper;
 import com.bms.bank_management_system.repository.CustomerRepository;
 import com.bms.bank_management_system.requestDto.CustomerCreateRequest;
 import com.bms.bank_management_system.responseDto.CustomerAddressResponse;
@@ -15,6 +16,7 @@ import org.springframework.stereotype.Service;
 @RequiredArgsConstructor
 public class CustomerService implements com.bms.bank_management_system.service.CustomerService {
     private final CustomerRepository customerRepository;
+    private final CustomerMapper customerMapper;//2.12.2025 added
 
     private String generateCustomerId() {
         // Logic: CUST + timestamp ya sequence
@@ -33,26 +35,28 @@ public class CustomerService implements com.bms.bank_management_system.service.C
         }
 
         // Map request to entity
-        Customer customer = new Customer();
-        customer.setFirstName(request.getFirstName());
-        customer.setLastName(request.getLastName());
-        customer.setFatherName(request.getFatherName());
-        customer.setEmail(request.getEmail());
-        customer.setPhoneNo(request.getPhoneNo());
-        customer.setDateOfBirth(request.getDateOfBirth());
-        customer.setGender(request.getGender());
+        Customer customer = customerMapper.toEntity(request);
+//        customer.setFirstName(request.getFirstName());
+//        customer.setLastName(request.getLastName());
+//        customer.setFatherName(request.getFatherName());
+//        customer.setEmail(request.getEmail());
+//        customer.setPhoneNo(request.getPhoneNo());
+//        customer.setDateOfBirth(request.getDateOfBirth());
+//        customer.setGender(request.getGender());//2.12.2025 updated
         customer.setStatus(CustomerStatus.ACTIVE);
         customer.setCustomerId(generateCustomerId());
 
         // Address mapping
-        CustomerAddress address = new CustomerAddress();
-        address.setHouseNo(request.getHouseNo());
-        address.setStreet(request.getStreet());
-        address.setLandmark(request.getLandmark());
-        address.setCity(request.getCity());
-        address.setState(request.getState());
-        address.setPinCode(request.getPinCode());
-        address.setCountry(request.getCountry());
+        CustomerAddress address = customerMapper.toAddressEntity(request);
+//        address.setHouseNo(request.getHouseNo());
+//        address.setStreet(request.getStreet());
+//        address.setLandmark(request.getLandmark());
+//        address.setCity(request.getCity());
+//        address.setState(request.getState());
+//        address.setPinCode(request.getPinCode());
+//        address.setCountry(request.getCountry());
+
+        //2.12.2025 updated
 
         // set
         address.setCustomer(customer);
@@ -62,29 +66,29 @@ public class CustomerService implements com.bms.bank_management_system.service.C
         Customer saved = customerRepository.save(customer);
 
         // Map to response
-        CustomerResponse response = new CustomerResponse();
+        CustomerResponse response = customerMapper.toResponse(saved);
         response.setId(saved.getId());
-        response.setCustomerId(saved.getCustomerId());
-        response.setFirstName(saved.getFirstName());
-        response.setLastName(saved.getLastName());
-        response.setFatherName(saved.getFatherName());
-        response.setEmail(saved.getEmail());
-        response.setPhoneNo(saved.getPhoneNo());
-        response.setDateOfBirth(saved.getDateOfBirth());
-        response.setGender(saved.getGender());
-        response.setStatus(saved.getStatus());
-        response.setCreatedAt(saved.getCreatedAt());
-        response.setUpdatedAt(saved.getUpdatedAt());
-
-        CustomerAddressResponse addressResponse = new CustomerAddressResponse();
-        addressResponse.setHouseNo(saved.getCustomerAddress().getHouseNo());
-        addressResponse.setStreet(saved.getCustomerAddress().getStreet());
-        addressResponse.setLandmark(saved.getCustomerAddress().getLandmark());
-        addressResponse.setCity(saved.getCustomerAddress().getCity());
-        addressResponse.setState(saved.getCustomerAddress().getState());
-        addressResponse.setPinCode(saved.getCustomerAddress().getPinCode());
-        addressResponse.setCountry(saved.getCustomerAddress().getCountry());
-        response.setAddress(addressResponse);
+//        response.setCustomerId(saved.getCustomerId());
+//        response.setFirstName(saved.getFirstName());
+//        response.setLastName(saved.getLastName());
+//        response.setFatherName(saved.getFatherName());
+//        response.setEmail(saved.getEmail());
+//        response.setPhoneNo(saved.getPhoneNo());
+//        response.setDateOfBirth(saved.getDateOfBirth());
+//        response.setGender(saved.getGender());
+//        response.setStatus(saved.getStatus());
+//        response.setCreatedAt(saved.getCreatedAt());
+//        response.setUpdatedAt(saved.getUpdatedAt());
+//
+//        CustomerAddressResponse addressResponse = new CustomerAddressResponse();
+//        addressResponse.setHouseNo(saved.getCustomerAddress().getHouseNo());
+//        addressResponse.setStreet(saved.getCustomerAddress().getStreet());
+//        addressResponse.setLandmark(saved.getCustomerAddress().getLandmark());
+//        addressResponse.setCity(saved.getCustomerAddress().getCity());
+//        addressResponse.setState(saved.getCustomerAddress().getState());
+//        addressResponse.setPinCode(saved.getCustomerAddress().getPinCode());
+//        addressResponse.setCountry(saved.getCustomerAddress().getCountry());
+//        response.setAddress(addressResponse);
 
         // Custom message
         response.setMessage("Details successfully, Need KYC for services");
